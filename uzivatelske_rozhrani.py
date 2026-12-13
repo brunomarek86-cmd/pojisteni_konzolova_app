@@ -31,47 +31,48 @@ class UzivatelskeRozhrani:
             elif volba == "3":
                 self.vyhledat_pojisteneho()
                 self.vycisti_obrazovku()
-            elif volba == "4":
-                break
-            else:
+            elif volba != "4":
                 print("Neplatná volba. Zkuste to znovu.")
 
+    def nacti_jmeno(self, nazev):
+        platne = False
+        while not platne:
+            hodnota = input(f"Zadejte {nazev}: ").strip()
+            if not hodnota.isalpha():
+                print(f"{nazev.capitalize()} musí obsahovat pouze písmena. Zkuste to znovu.")
+            elif len(hodnota) < 3:
+                print(f"{nazev.capitalize()} musí mít alespoň 3 znaky. Zkuste to znovu.")
+            else:
+                platne = True
+        return hodnota
+
+    def nacti_vek(self):
+        vyzva = "Zadejte věk: "
+        vek = input(vyzva)
+        while not vek.isdecimal() or int(vek) <= 0:
+            print("Věk musí být kladné číslo. Zkuste to znovu.")
+            vek = input(vyzva)
+        return vek
+
+    def nacti_telefon(self):
+        vyzva = "Zadejte telefonní číslo ve formátu +420123456789: "
+        telefon = input(vyzva)
+        while not re.fullmatch(r"\+?\d{9,15}", telefon):
+            print("Neplatné telefonní číslo. Zkuste to znovu.")
+            telefon = input(vyzva)
+        return telefon
+
     def vytvor_pojisteneho(self):
-        while True:
-            while True:
-                jmeno = input("Zadejte jméno: ")
-                if not jmeno.isalpha():
-                    print("Jméno musí obsahovat pouze písmena. Zkuste to znovu.")
-                elif len(jmeno) < 3:
-                    print("Jméno musí mít alespoň 3 znaky. Zkuste to znovu.")
-                else:
-                    break
-            while True:
-                prijmeni = input("Zadejte příjmení: ")
-                if not prijmeni.isalpha():
-                    print("Příjmení musí obsahovat pouze písmena. Zkuste to znovu.")
-                elif len(prijmeni) < 3:
-                    print("Příjmení musí mít alespoň 3 znaky. Zkuste to znovu.")
-                else:
-                    break
-            while True:
-                vek = input("Zadejte věk: ")
-                if not vek.isdigit() or int(vek) <= 0:
-                    print("Věk musí být kladné číslo. Zkuste to znovu.")
-                else:
-                    break
-            while True:
-                telefon = input("Zadejte telefonní číslo ve formátu +420123456789: ")
-                if not re.match(r"^\+?\d{9,15}$", telefon):
-                    print("Neplatné telefonní číslo. Zkuste to znovu:")
-                else:
-                    break
+        potvrzeni = ""
+        while potvrzeni != "a":
+            jmeno = self.nacti_jmeno("jméno")
+            prijmeni = self.nacti_jmeno("příjmení")
+            vek = self.nacti_vek()
+            telefon = self.nacti_telefon()
             pojisteny = Pojistenec(jmeno, prijmeni, telefon, vek)
             print(f"\n------------------\nJE TO SPRÁVNĚ?\n\n##################################\n\n{pojisteny}\n\n##################################")
-            potvrzeni = input("Potvrďte zadání (a/n): ")
-            if potvrzeni.lower() == "a":
-                break
-            else:
+            potvrzeni = input("Potvrďte zadání (a/n): ").lower()
+            if potvrzeni != "a":
                 print("Zadání bylo zrušeno. Zadejte údaje znovu.")
         self.evidence.pridej_pojisteneho(pojisteny)
         print("Data byla uložena. Pokračujte klávesou enter...")
