@@ -7,9 +7,11 @@ from evidence import EvidencePojistenych
 class UzivatelskeRozhrani:
 
     def __init__(self, evidence: EvidencePojistenych) -> None:
+        """Uloží odkaz na evidenci, se kterou bude rozhraní pracovat."""
         self.evidence = evidence
 
     def zobraz_menu(self) -> None:
+        """Zobrazuje menu a zpracovává volby, dokud uživatel nezadá 4."""
         volba = ""
         while volba != "4":
             print("\n-----------------------------------")
@@ -36,6 +38,7 @@ class UzivatelskeRozhrani:
                 print("Neplatná volba. Zkuste to znovu.")
 
     def nacti_jmeno(self, nazev: str) -> str:
+        """Načítá jméno nebo příjmení až do platného zadání a odstraní okolní mezery."""
         platne = False
         while not platne:
             hodnota = input(f"Zadejte {nazev}: ").strip()
@@ -47,6 +50,7 @@ class UzivatelskeRozhrani:
         return hodnota
 
     def nacti_vek(self) -> int:
+        """Opakuje dotaz na věk, dokud uživatel nezadá kladné celé číslo."""
         platny = False
         while not platny:
             vstup = input("Zadejte věk: ")
@@ -60,6 +64,7 @@ class UzivatelskeRozhrani:
         return vek
 
     def nacti_telefon(self) -> str:
+        """Načte platný telefon jako text, aby zachoval předvolbu i počáteční nuly."""
         vyzva = "Zadejte telefonní číslo ve formátu +420123456789: "
         telefon = input(vyzva)
         while not Pojistenec.platny_telefon(telefon):
@@ -68,6 +73,7 @@ class UzivatelskeRozhrani:
         return telefon
 
     def vytvor_pojisteneho(self) -> None:
+        """Přidá pojištěnce až po potvrzení údajů. Jinak zadávání zopakuje."""
         potvrzeni = ""
         while potvrzeni != "a":
             jmeno = self.nacti_jmeno("jméno")
@@ -83,13 +89,16 @@ class UzivatelskeRozhrani:
         input("Data byla uložena. Pokračujte klávesou enter...")
 
     def vypis_vsechny_pojistene(self) -> None:
+        """Zobrazí všechny pojištěnce v pořadí přidání."""
         self.vypis_pojistene(self.evidence.ziskej_vsechny())
 
     def vyhledat_pojisteneho(self) -> None:
+        """Vyžádá si část jména nebo příjmení a zobrazí výsledky hledání."""
         hledany_text = input("Zadejte jméno nebo příjmení pro vyhledávání: ")
         self.vypis_pojistene(self.evidence.vyhledej_pojistene(hledany_text))
 
     def vypis_pojistene(self, pojistenci: list[Pojistenec]) -> None:
+        """Vypíše tabulku nebo zprávu o prázdném seznamu a počká na Enter."""
         if not pojistenci:
             print("Žádní pojištěnci nebyli nalezeni.")
         else:
@@ -108,4 +117,5 @@ class UzivatelskeRozhrani:
         input("Pokračujte klávesou enter...")
 
     def vycisti_obrazovku(self) -> None:
+        """Vyčistí konzoli příkazem příslušného operačního systému."""
         os.system("cls" if os.name == "nt" else "clear")
