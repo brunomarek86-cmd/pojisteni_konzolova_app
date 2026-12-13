@@ -74,7 +74,7 @@ class UzivatelskeRozhrani:
             else:
                 print("Zadání bylo zrušeno. Zadejte údaje znovu.")
         self.evidence.pridej_pojisteneho(pojisteny)
-        print("Data byla uložena. Pokračujte klávesou enter...")
+        input("Data byla uložena. Pokračujte klávesou enter...")
 
 
     def vypis_vsechny_pojistene(self):
