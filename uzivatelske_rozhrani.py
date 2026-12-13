@@ -1,14 +1,15 @@
-import re
+import os
+
 from pojistenec import Pojistenec
 from evidence import EvidencePojistenych
 
 
 class UzivatelskeRozhrani:
 
-    def __init__(self):
-        self.evidence = EvidencePojistenych()
+    def __init__(self, evidence: EvidencePojistenych) -> None:
+        self.evidence = evidence
 
-    def zobraz_menu(self):
+    def zobraz_menu(self) -> None:
         volba = ""
         while volba != "4":
             print("\n-----------------------------------")
@@ -34,89 +35,77 @@ class UzivatelskeRozhrani:
             elif volba != "4":
                 print("Neplatná volba. Zkuste to znovu.")
 
-    def nacti_jmeno(self, nazev):
+    def nacti_jmeno(self, nazev: str) -> str:
         platne = False
         while not platne:
             hodnota = input(f"Zadejte {nazev}: ").strip()
-            if not hodnota.isalpha():
-                print(f"{nazev.capitalize()} musí obsahovat pouze písmena. Zkuste to znovu.")
-            elif len(hodnota) < 3:
-                print(f"{nazev.capitalize()} musí mít alespoň 3 znaky. Zkuste to znovu.")
-            else:
+            try:
+                Pojistenec.over_jmeno(hodnota, nazev.capitalize())
                 platne = True
+            except ValueError as chyba:
+                print(f"{chyba} Zkuste to znovu.")
         return hodnota
 
-    def nacti_vek(self):
-        vyzva = "Zadejte věk: "
-        vek = input(vyzva)
-        while not vek.isdecimal() or int(vek) <= 0:
-            print("Věk musí být kladné číslo. Zkuste to znovu.")
-            vek = input(vyzva)
+    def nacti_vek(self) -> int:
+        platny = False
+        while not platny:
+            vstup = input("Zadejte věk: ")
+            try:
+                vek = int(vstup)
+                platny = vstup.isdecimal() and Pojistenec.platny_vek(vek)
+            except ValueError:
+                platny = False
+            if not platny:
+                print("Věk musí být kladné celé číslo. Zkuste to znovu.")
         return vek
 
-    def nacti_telefon(self):
+    def nacti_telefon(self) -> str:
         vyzva = "Zadejte telefonní číslo ve formátu +420123456789: "
         telefon = input(vyzva)
-        while not re.fullmatch(r"\+?\d{9,15}", telefon):
+        while not Pojistenec.platny_telefon(telefon):
             print("Neplatné telefonní číslo. Zkuste to znovu.")
             telefon = input(vyzva)
         return telefon
 
-    def vytvor_pojisteneho(self):
+    def vytvor_pojisteneho(self) -> None:
         potvrzeni = ""
         while potvrzeni != "a":
             jmeno = self.nacti_jmeno("jméno")
             prijmeni = self.nacti_jmeno("příjmení")
             vek = self.nacti_vek()
             telefon = self.nacti_telefon()
-            pojisteny = Pojistenec(jmeno, prijmeni, telefon, vek)
-            print(f"\n------------------\nJE TO SPRÁVNĚ?\n\n##################################\n\n{pojisteny}\n\n##################################")
+            pojistenec = Pojistenec(jmeno, prijmeni, telefon, vek)
+            print(f"\n------------------\nJE TO SPRÁVNĚ?\n\n##################################\n\n{pojistenec}\n\n##################################")
             potvrzeni = input("Potvrďte zadání (a/n): ").lower()
             if potvrzeni != "a":
                 print("Zadání bylo zrušeno. Zadejte údaje znovu.")
-        self.evidence.pridej_pojisteneho(pojisteny)
-        print("Data byla uložena. Pokračujte klávesou enter...")
+        self.evidence.pridej_pojisteneho(pojistenec)
+        input("Data byla uložena. Pokračujte klávesou enter...")
 
+    def vypis_vsechny_pojistene(self) -> None:
+        self.vypis_pojistene(self.evidence.ziskej_vsechny())
 
-    def vypis_vsechny_pojistene(self):
-        if not self.evidence.pojisteni:
+    def vyhledat_pojisteneho(self) -> None:
+        hledany_text = input("Zadejte jméno nebo příjmení pro vyhledávání: ")
+        self.vypis_pojistene(self.evidence.vyhledej_pojistene(hledany_text))
+
+    def vypis_pojistene(self, pojistenci: list[Pojistenec]) -> None:
+        if not pojistenci:
             print("Žádní pojištěnci nebyli nalezeni.")
         else:
-            print(f"\n------------------\n\nVÝPIS POJIŠTĚNCŮ\n\n##################################\n\n")
+            print("\n------------------\n\nVÝPIS POJIŠTĚNCŮ\n\n##################################\n\n")
             print(f"{'Jméno':<15} {'Příjmení':<20} {'Věk':>5}  {'Telefon':<15}")
             print("-" * 58)
 
-            for pojisteny in self.evidence.pojisteni:
+            for pojistenec in pojistenci:
                 print(
-                    f"{pojisteny.jmeno:<15} "
-                    f"{pojisteny.prijmeni:<20} "
-                    f"{pojisteny.vek:>5}  "
-                    f"{pojisteny.telefon:<15}"
+                    f"{pojistenec.jmeno:<15} "
+                    f"{pojistenec.prijmeni:<20} "
+                    f"{pojistenec.vek:>5}  "
+                    f"{pojistenec.telefon:<15}"
                 )
             print("\n\n##################################")
         input("Pokračujte klávesou enter...")
 
-
-    def vyhledat_pojisteneho(self):
-        search_name = input("Zadejte jméno nebo příjmení pro vyhledávání: ")
-        found = False
-        print(f"\n------------------\n\nVÝPIS POJIŠTĚNCŮ\n\n##################################\n\n")
-        print(f"{'Jméno':<15} {'Příjmení':<20} {'Věk':>5}  {'Telefon':<15}")
-        print("-" * 58)
-        for pojisteny in self.evidence.pojisteni:
-            if search_name.lower() in pojisteny.jmeno.lower() or search_name.lower() in pojisteny.prijmeni.lower():
-                print(
-                    f"{pojisteny.jmeno:<15} "
-                    f"{pojisteny.prijmeni:<20} "
-                    f"{pojisteny.vek:>5}  "
-                    f"{pojisteny.telefon:<15}"
-                )
-                found = True
-        print("\n\n##################################")
-        if not found:
-            print("Pojištěnec nebyl nalezen.")
-        input("Pokračujte klávesou enter...")
-
-    def vycisti_obrazovku(self):
-        import os as _os
-        _os.system('cls' if _os.name == 'nt' else 'clear')
+    def vycisti_obrazovku(self) -> None:
+        os.system("cls" if os.name == "nt" else "clear")
